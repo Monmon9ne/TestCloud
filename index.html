@@ -31,6 +31,7 @@ body::before {
   padding:15px; text-align:center;
   box-shadow:0 0 15px rgba(0,255,255,0.5);
   transition:transform 0.3s ease, box-shadow 0.3s ease;
+  overflow:hidden;
 }
 .screen.active {
   transform:scale(1.05);
@@ -56,6 +57,12 @@ body::before {
   margin-top:10px;
 }
 .button:hover { background-color:#00ffff80; box-shadow:0 0 20px #0ff; transform:scale(1.05); }
+
+/* ===== iframe ===== */
+.game-frame {
+  width:100%; height:60%; margin-top:10px; border:none; display:none; border-radius:12px;
+  box-shadow:0 0 15px #0ff;
+}
 
 /* ===== Action Buttons dưới ===== */
 .action-buttons {
@@ -123,16 +130,18 @@ body::before {
 <div class="screen">
   <div class="header">Mon Android</div>
   <div class="image"><img src="https://www.myandroid.org/images/xmyandroidicon128.png.pagespeed.ic.nB6A5cnErR.png" alt="App"></div>
-  <div class="button" onclick="openInPopup(this,'https://www.myandroid.org/run/start.php')">Play</div>
+  <div class="button" onclick="openInFrame(this,'https://www.myandroid.org/run/start.php')">Play</div>
+  <iframe class="game-frame"></iframe>
 </div>
 
 <div class="screen">
   <div class="header">Android Lite</div>
   <div class="image"><img src="https://meolazy.github.io/Main/adr_lite.png" alt="App"></div>
-  <div class="button" onclick="openInPopup(this,'https://www.uptoplay.net/runapk/create-androidapkxx.php')">Play</div>
+  <div class="button" onclick="openInFrame(this,'https://www.uptoplay.net/runapk/create-androidapkxx.php')">Play</div>
+  <iframe class="game-frame"></iframe>
 </div>
 
-<!-- Thêm screen khác theo mẫu này -->
+<!-- Bạn có thể thêm các screen khác theo mẫu này -->
 
 </div>
 
@@ -140,7 +149,7 @@ body::before {
 <div class="action-buttons">
   <div>
     <img src="https://i.imgur.com/j1NXC8M.png" onclick="location.reload();">
-    <span>Làm mới</span>
+    <span>Refresh</span>
   </div>
 </div>
 
@@ -174,39 +183,19 @@ function showContent(){
   document.getElementById("mainContent").style.display="flex";
 }
 
-// Mở link trong popup mini window
-function openInPopup(button, url) {
-  // Nếu popup đã mở, focus và return
-  if(button.popup && !button.popup.closed){
-    button.popup.focus();
-    return;
-  }
-
-  const w = 400;
-  const h = 700;
-  const left = (screen.width/2) - (w/2);
-  const top = (screen.height/2) - (h/2);
+// Mở link trong iframe
+function openInFrame(button, url) {
+  const screen = button.closest('.screen');
+  const iframe = screen.querySelector('.game-frame');
   
-  button.popup = window.open(url, "_blank", `width=${w},height=${h},top=${top},left=${left},resizable=yes,scrollbars=yes`);
-  button.textContent = 'Close';
-
-  const timer = setInterval(() => {
-    if(!button.popup || button.popup.closed){
-      button.textContent = 'Play';
-      clearInterval(timer);
-      button.popup = null;
-    }
-  }, 500);
-
-  // Khi bấm Close trên nút, đóng popup
-  button.onclick = () => {
-    if(button.popup && !button.popup.closed){
-      button.popup.close();
-      button.textContent = 'Play';
-      button.popup = null;
-    } else {
-      openInPopup(button, url);
-    }
+  if (iframe.style.display === 'none') {
+    iframe.src = url;
+    iframe.style.display = 'block';
+    button.textContent = 'Close';
+  } else {
+    iframe.style.display = 'none';
+    button.textContent = 'Play';
+    iframe.src = '';
   }
 }
 </script>
